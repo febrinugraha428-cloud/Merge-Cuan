@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merge Cuan</title>
+  <style>
+    :root {
+      --bg-top: #38bdf8;
+      --bg-bottom: #bae6fd;
+      --panel-cream: #fff8e7;
+      --border-wood: #d4a373;
+      --accent-blue: #3b82f6;
+      --accent-green: #22c55e;
+      --accent-gold: #f59e0b;
+      --accent-purple: #a855f7;
+      --accent-red: #ef4444;
+      --text-dark: #451a03;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      max-height: 900px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 12px 16px;
+      position: relative;
+    }
+
+    /* Header & Logo */
+    .header {
+      text-align: center;
+    }
+
+    .logo {
+      display: inline-block;
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #fde047;
+      text-shadow:
+        0 3px 0 #b45309,
+        0 6px 12px rgba(0, 0, 0, 0.25),
+        -2px -2px 0 #b45309,
+        2px -2px 0 #b45309,
+        -2px 2px 0 #b45309,
+        2px 2px 0 #b45309;
+      margin-bottom: 10px;
+      animation: floatLogo 3s ease-in-out infinite;
+    }
+
+    .logo span {
+      color: #ffedd5;
+      text-shadow:
+        0 3px 0 #c2410c,
+        0 6px 12px rgba(0, 0, 0, 0.25),
+        -2px -2px 0 #c2410c,
+        2px -2px 0 #c2410c,
+        -2px 2px 0 #c2410c,
+        2px 2px 0 #c2410c;
+    }
+
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* HUD */
+    .hud {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr 0.9fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .hud-card {
+      background: var(--panel-cream);
+      border: 3px solid #fff;
+      border-radius: 16px;
+      padding: 6px 8px;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.12), 0 6px 12px rgba(0,0,0,0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .hud-card.score {
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+      color: #fff;
+      border-color: #bbf7d0;
+    }
+
+    .hud-card.target {
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      color: var(--text-dark);
+      border-color: #fef08a;
+    }
+
+    .hud-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      opacity: 0.95;
+      line-height: 1.1;
+    }
+
+    .hud-value {
+      font-size: 1.15rem;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: rgba(69, 26, 3, 0.25);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fff, #fef08a);
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    .hearts {
+      font-size: 1.15rem;
+      letter-spacing: 1px;
+    }
+
+    /* Info Strip */
+    .tip {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #0c4a6e;
+      background: rgba(255,255,255,0.65);
+      padding: 5px 10px;
+      border-radius: 99px;
+      margin: 8px auto 0;
+      width: fit-content;
+    }
+
+    /* Board */
+    .board-frame {
+      background: #e9d5b8;
+      border: 6px solid #c6925e;
+      border-radius: 26px;
+      padding: 10px;
+      box-shadow:
+        inset 0 4px 10px rgba(0,0,0,0.12),
+        0 8px 0 #9c6b3d,
+        0 14px 24px rgba(0,0,0,0.2);
+      position: relative;
+      margin: 10px 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      aspect-ratio: 1 / 1;
+    }
+
+    .cell {
+      background: #f5ebd6;
+      border-radius: 16px;
+      box-shadow: inset 0 3px 6px rgba(120, 75, 30, 0.14);
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+
+    .cell:active {
+      transform: scale(0.94);
+    }
+
+    .cell.selected {
+      background: #fef08a;
+      box-shadow: 0 0 0 4px #3b82f6, inset 0 2px 6px rgba(0,0,0,0.1);
+      transform: scale(1.04);
+      z-index: 2;
+    }
+
+    .item {
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      animation: popIn 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 0 rgba(0,0,0,0.18), inset 0 3px 6px rgba(255,255,255,0.55);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .item-emoji {
+      font-size: 2rem;
+      line-height: 1;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+    }
+
+    .item-badge {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      font-size: 0.62rem;
+      font-weight: 900;
+      color: #fff;
+      padding: 2px 5px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.55);
+      line-height: 1;
+    }
+
+    /* Item Level Colors */
+    .lv-1 { background: linear-gradient(145deg, #fdba74, #ea580c); }
+    .lv-2 { background: linear-gradient(145deg, #e2e8f0, #64748b); }
+    .lv-3 { background: linear-gradient(145deg, #f9a8d4, #db2777); }
+    .lv-4 { background: linear-gradient(145deg, #86efac, #16a34a); }
+    .lv-5 { background: linear-gradient(145deg, #fde047, #d97706); }
+    .lv-6 { background: linear-gradient(145deg, #c4b5fd, #7c3aed); }
+    .lv-7 { background: linear-gradient(145deg, #67e8f9, #0284c7); }
+    .lv-8 { background: linear-gradient(145deg, #fef08a, #ef4444); }
+
+    /* Bottom Action Bar */
+    .action-bar {
+      background: var(--panel-cream);
+      border: 4px solid #fff;
+      border-radius: 22px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.12), 0 10px 18px rgba(0,0,0,0.15);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: 0.82rem;
+      color: #fff;
+      padding: 10px 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      text-align: center;
+      line-height: 1.15;
+      transition: transform 0.1s ease, filter 0.1s ease;
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+    }
+
+    .btn-ad {
+      background: linear-gradient(180deg, #fbbf24, #ea580c);
+      box-shadow: 0 4px 0 #9a3412;
+    }
+
+    .btn-remove {
+      background: linear-gradient(180deg, #c084fc, #9333ea);
+      box-shadow: 0 4px 0 #581c87;
+    }
+
+    .btn-restart {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      padding: 0;
+      font-size: 1.25rem;
+      background: linear-gradient(180deg, #60a5fa, #2563eb);
+      box-shadow: 0 4px 0 #1e40af;
+    }
+
+    /* Toast & Modal */
+    .toast {
+      position: absolute;
+      top: 16%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 8px 16px;
+      border-radius: 99px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 20;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-6px);
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 30;
+      padding: 20px;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--panel-cream);
+      border: 5px solid #fff;
+      border-radius: 26px;
+      padding: 22px 18px;
+      width: 100%;
+      max-width: 320px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+      color: var(--text-dark);
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+    }
+
+    .modal p {
+      margin: 0 0 16px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #78350f;
+    }
+
+    .modal .btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="logo">Merge <span>Cuan</span></div>
+      <div class="hud">
+        <div class="hud-card score">
+          <div class="hud-label">Skor</div>
+          <div class="hud-value" id="scoreVal">0</div>
+        </div>
+        <div class="hud-card target">
+          <div class="hud-label">Target</div>
+          <div class="hud-value" id="targetVal">500</div>
+          <div class="progress-wrap">
+            <div class="progress-fill" id="progressBar"></div>
+          </div>
+        </div>
+        <div class="hud-card">
+          <div class="hud-label">Nyawa</div>
+          <div class="hearts" id="heartsVal">❤️❤️❤️</div>
+        </div>
+      </div>
+      <div class="tip" id="tipText">Ketuk 2 item sejenis untuk Merge!</div>
+    </div>
+
+    <div class="board-frame">
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-ad" id="adBtn">▶ Tonton Iklan<br>+Nyawa</button>
+      <button class="btn btn-remove" id="removeAdsBtn">🚫 Remove<br>Ads</button>
+      <button class="btn btn-restart" id="restartBtn" title="Restart">🔄</button>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="overlay" id="overlay">
+      <div class="modal">
+        <h2 id="modalTitle">Game Over!</h2>
+        <p id="modalDesc">Papan penuh atau nyawa habis.</p>
+        <button class="btn btn-ad" id="modalAdBtn">▶ Tonton Iklan (+1 Nyawa)</button>
+        <button class="btn btn-restart" id="modalRestartBtn" style="border-radius:14px;width:100%;height:auto;padding:12px;">🔄 Main Lagi</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SIZE = 4;
+    const ITEMS = {
+      1: { emoji: '🪙', label: 'Lv.1', score: 10 },
+      2: { emoji: '🥈', label: 'Lv.2', score: 25 },
+      3: { emoji: '🐷', label: 'Lv.3', score: 60 },
+      4: { emoji: '💵', label: 'Lv.4', score: 140 },
+      5: { emoji: '🥇', label: 'Lv.5', score: 300 },
+      6: { emoji: '🧰', label: 'Lv.6', score: 650 },
+      7: { emoji: '💎', label: 'Lv.7', score: 1300 },
+      8: { emoji: '👑', label: 'Lv.8', score: 2800 }
+    };
+
+    let board = [];
+    let score = 0;
+    let target = 500;
+    let lives = 3;
+    let selectedIdx = null;
+    let adsRemoved = false;
+
+    const gridEl = document.getElementById('grid');
+    const scoreEl = document.getElementById('scoreVal');
+    const targetEl = document.getElementById('targetVal');
+    const progressEl = document.getElementById('progressBar');
+    const heartsEl = document.getElementById('heartsVal');
+    const toastEl = document.getElementById('toast');
+    const overlayEl = document.getElementById('overlay');
+    const modalTitleEl = document.getElementById('modalTitle');
+    const modalDescEl = document.getElementById('modalDesc');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    }
+
+    function initGame() {
+      board = Array(SIZE * SIZE).fill(0);
+      score = 0;
+      target = 500;
+      lives = 3;
+      selectedIdx = null;
+      overlayEl.classList.remove('show');
+      for (let i = 0; i < 6; i++) spawnRandom();
+      render();
+    }
+
+    function getEmptyIndices() {
+      return board.map((v, i) => (v === 0 ? i : -1)).filter(i => i !== -1);
+    }
+
+    function spawnRandom() {
+      const empty = getEmptyIndices();
+      if (empty.length === 0) return false;
+      const idx = empty[Math.floor(Math.random() * empty.length)];
+      board[idx] = Math.random() < 0.72 ? 1 : 2;
+      return true;
+    }
+
+    function hasValidMoves() {
+      if (getEmptyIndices().length > 0) return true;
+      const counts = {};
+      for (const v of board) {
+        if (v === 0) continue;
+        counts[v] = (counts[v] || 0) + 1;
+        if (counts[v] >= 2) return true;
+      }
+      return false;
+    }
+
+    function render() {
+      scoreEl.textContent = score.toLocaleString('id-ID');
+      targetEl.textContent = target.toLocaleString('id-ID');
+      const pct = Math.min(100, Math.round((score / target) * 100));
+      progressEl.style.width = pct + '%';
+      heartsEl.textContent = lives > 0 ? '❤️'.repeat(Math.min(lives, 5)) : '💔';
+
+      gridEl.innerHTML = '';
+      board.forEach((val, idx) => {
+        const cell = document.createElement('div');
+        cell.className = 'cell' + (selectedIdx === idx ? ' selected' : '');
+        cell.addEventListener('click', () => handleCellClick(idx));
+
+        if (val > 0) {
+          const itemData = ITEMS[val] || ITEMS[8];
+          const item = document.createElement('div');
+          item.className = `item lv-${Math.min(val, 8)}`;
+          item.innerHTML = `
+            <div class="item-emoji">${itemData.emoji}</div>
+            <div class="item-badge">${itemData.label}</div>
+          `;
+          cell.appendChild(item);
+        }
+
+        gridEl.appendChild(cell);
+      });
+    }
+
+    function handleCellClick(idx) {
+      const val = board[idx];
+
+      // Jika sel kosong diketuk saat belum memilih apa pun -> munculkan item baru
+      if (val === 0 && selectedIdx === null) {
+        board[idx] = Math.random() < 0.75 ? 1 : 2;
+        render();
+        checkState();
+        return;
+      }
+
+      // Jika belum ada yang dipilih -> pilih item ini
+      if (selectedIdx === null) {
+        selectedIdx = idx;
+        render();
+        return;
+      }
+
+      // Jika mengetuk item yang sama -> batalkan pilihan
+      if (selectedIdx === idx) {
+        selectedIdx = null;
+        render();
+        return;
+      }
+
+      const prevVal = board[selectedIdx];
+
+      // Jika pindah ke sel kosong -> geser item
+      if (val === 0) {
+        board[idx] = prevVal;
+        board[selectedIdx] = 0;
+        selectedIdx = null;
+        spawnRandom();
+        render();
+        checkState();
+        return;
+      }
+
+      // Jika level sama -> MERGE!
+      if (val === prevVal) {
+        const nextLevel = Math.min(val + 1, 8);
+        board[idx] = nextLevel;
+        board[selectedIdx] = 0;
+        selectedIdx = null;
+        const gained = ITEMS[nextLevel].score;
+        score += gained;
+        showToast(`MERGE! +${gained} Skor 🎉`);
+
+        if (score >= target) {
+          target = Math.round(target * 2);
+          showToast(`Target Tercapai! Next: ${target}`);
+        }
+
+        spawnRandom();
+        render();
+        checkState();
+      } else {
+        // Beda level -> salah pilih, pindahkan fokus atau kurangi nyawa jika ingin lebih menantang
+        selectedIdx = idx;
+        render();
+      }
+    }
+
+    function checkState() {
+      if (!hasValidMoves()) {
+        lives = Math.max(0, lives - 1);
+        render();
+        if (lives === 0) {
+          modalTitleEl.textContent = 'Papan Penuh!';
+          modalDescEl.textContent = `Skor akhir kamu: ${score.toLocaleString('id-ID')}. Tonton iklan untuk +1 nyawa & bersihkan papan!`;
+          overlayEl.classList.add('show');
+        } else {
+          showToast('Tidak ada pasangan! Bersihkan 2 kotak.');
+          clearTwoRandom();
+        }
+      }
+    }
+
+    function clearTwoRandom() {
+      const filled = board.map((v, i) => (v > 0 ? i : -1)).filter(i => i !== -1);
+      for (let i = 0; i < 2 && filled.length > 0; i++) {
+        const r = Math.floor(Math.random() * filled.length);
+        const idx = filled.splice(r, 1)[0];
+        board[idx] = 0;
+      }
+      render();
+    }
+
+    function watchAdForLife() {
+      lives += 1;
+      overlayEl.classList.remove('show');
+      if (!hasValidMoves()) clearTwoRandom();
+      showToast('Iklan selesai! +1 Nyawa ❤️');
+      render();
+    }
+
+    document.getElementById('adBtn').addEventListener('click', watchAdForLife);
+    document.getElementById('modalAdBtn').addEventListener('click', watchAdForLife);
+
+    document.getElementById('removeAdsBtn').addEventListener('click', () => {
+      adsRemoved = true;
+      showToast('Placeholder IAP: Remove Ads aktif ✨');
+      document.getElementById('removeAdsBtn').textContent = '✅ Ads Off';
+    });
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      initGame();
+      showToast('Game di-restart!');
+    });
+
+    document.getElementById('modalRestartBtn').addEventListener('click', initGame);
+
+    initGame();
+  </script>
+</body>
+</html>
